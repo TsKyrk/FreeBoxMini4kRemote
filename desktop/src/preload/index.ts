@@ -21,6 +21,8 @@ const api: FreeboxApi = {
   hold: (command, down) => ipcRenderer.send('freebox:hold', command, down),
   number: value => ipcRenderer.send('freebox:number', value),
   appLink: uri => ipcRenderer.send('freebox:app-link', uri),
+  type: text => ipcRenderer.send('freebox:type', text),
+  paste: () => ipcRenderer.send('freebox:paste'),
 
   discoverPlayers: () => ipcRenderer.invoke('freebox:discover'),
   savePlayer: (name, host) => ipcRenderer.invoke('freebox:save-player', name, host),

@@ -26,6 +26,7 @@ export const KeyCode = {
   VOLUME_UP: 24,
   VOLUME_DOWN: 25,
   POWER: 26,
+  DEL: 67,
   MEDIA_PLAY_PAUSE: 85,
   MEDIA_REWIND: 89,
   MEDIA_FAST_FORWARD: 90,
@@ -43,6 +44,8 @@ export const Commands = {
   dpadLeft: KeyCode.DPAD_LEFT,
   dpadRight: KeyCode.DPAD_RIGHT,
   ok: KeyCode.DPAD_CENTER,
+  // Mode clavier : efface le caractère avant le curseur.
+  erase: KeyCode.DEL,
   volumeUp: KeyCode.VOLUME_UP,
   volumeDown: KeyCode.VOLUME_DOWN,
   mute: KeyCode.VOLUME_MUTE,
@@ -85,6 +88,10 @@ export type FreeboxApi = {
   hold(command: Command, down: boolean): void;
   number(value: number): void;
   appLink(uri: string): void;
+  // Mode clavier : insère du texte dans le champ qui a le focus sur la TV.
+  type(text: string): void;
+  // Insère le contenu du presse-papiers du PC.
+  paste(): void;
 
   // Recherche les Players sur le réseau local (quelques secondes).
   discoverPlayers(): Promise<DiscoveredPlayer[]>;

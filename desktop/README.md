@@ -39,9 +39,16 @@ pare-feu lors de la première recherche : acceptez pour les réseaux privés.
   | Espace | Lecture / Pause |
   | R / F (maintenir) | Retour / avance rapide |
   | P | Power |
+  | K | Mode clavier |
 
   Sur AZERTY, la touche − de la rangée du haut sert au chiffre 6 : pour le
   volume, utilisez le pavé numérique ou les boutons.
+- **Mode clavier** (touche K ou icône clavier de l'en-tête) : quand un champ
+  de saisie est ouvert sur la TV (recherche YouTube…), les touches tapées
+  partent vers la TV. Retour arrière efface, Entrée envoie un retour à la
+  ligne, Ctrl+V colle le presse-papiers, les flèches naviguent toujours.
+  Le dernier caractère envoyé s'affiche en fondu dans l'en-tête. Échap
+  pour quitter.
 - **Épingle « premier plan »** dans l'en-tête, pour garder la télécommande
   au-dessus des autres fenêtres.
 - **Réappairer** : si le Player a oublié l'appairage, les réglages s'ouvrent

@@ -46,6 +46,7 @@ export const SHORTCUT_HELP: [string, string][] = [
   ['Espace', 'Lecture / Pause'],
   ['R / F', 'Retour / avance rapide (maintenir)'],
   ['P', 'Power'],
+  ['K', 'Mode clavier : les touches tapées partent vers la TV (Échap pour quitter)'],
 ];
 
 // Les chiffres passent par la touche physique : en AZERTY la rangée du haut
@@ -64,11 +65,61 @@ function isTyping(target: EventTarget | null): boolean {
   return target instanceof HTMLElement && (target.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName));
 }
 
-export function installShortcuts(isEnabled: () => boolean): () => void {
+// Mode clavier : les touches tapées partent dans le champ de texte qui a le
+// focus sur la TV (recherche YouTube…) au lieu de piloter la télécommande.
+export type KeyboardMode = {
+  isActive: () => boolean;
+  setActive: (active: boolean) => void;
+  // Appelé avec ce qui vient d'être envoyé, pour l'afficher brièvement.
+  onTyped: (label: string) => void;
+};
+
+// Renvoie true si la touche a été envoyée comme texte.
+function typeKey(event: KeyboardEvent, keyboard: KeyboardMode): boolean {
+  // AltGr (@, #, €…) remonte sous Windows comme Ctrl+Alt : ce n'est pas un raccourci.
+  const altGraph = event.getModifierState('AltGraph');
+  const ctrl = (event.ctrlKey || event.metaKey) && !altGraph;
+
+  if (event.key === 'Escape') {
+    keyboard.setActive(false);
+  } else if (ctrl && event.key.toLowerCase() === 'v') {
+    actions.paste();
+    keyboard.onTyped('Coller');
+  } else if (event.key === 'Backspace') {
+    actions.press('erase');
+    keyboard.onTyped('⌫');
+  } else if (event.key === 'Enter') {
+    // Le caractère « retour à la ligne », pas la touche OK : celle-ci
+    // validerait la touche sélectionnée sur le clavier affiché par la TV.
+    actions.type('\n');
+    keyboard.onTyped('⏎');
+  } else if (event.key.length === 1 && !ctrl && !(event.altKey && !altGraph)) {
+    // Caractère imprimable, accents compris (les touches mortes « ^ » et
+    // « ¨ » arrivent combinées avec la lettre suivante).
+    actions.type(event.key);
+    keyboard.onTyped(event.key === ' ' ? '␣' : event.key);
+  } else {
+    return false;
+  }
+  event.preventDefault();
+  return true;
+}
+
+export function installShortcuts(isEnabled: () => boolean, keyboard: KeyboardMode): () => void {
   const held = new Set<Command>();
 
   const onKeyDown = (event: KeyboardEvent) => {
-    if (!isEnabled() || isTyping(event.target) || event.ctrlKey || event.altKey || event.metaKey) return;
+    if (!isEnabled() || isTyping(event.target)) return;
+    // Les flèches, Page ↑/↓… gardent leur rôle en mode clavier (choisir une
+    // suggestion de recherche).
+    if (keyboard.isActive() && typeKey(event, keyboard)) return;
+    if (event.ctrlKey || event.altKey || event.metaKey) return;
+
+    if (!keyboard.isActive() && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      keyboard.setActive(true);
+      return;
+    }
 
     const digit = digitFromCode(event.code);
     if (digit !== null) {

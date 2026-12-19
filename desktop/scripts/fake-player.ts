@@ -1,6 +1,7 @@
 // Test de bout en bout du protocole sans vrai Player : simule un appareil
 // Android TV (serveurs TLS d'appairage et de commande) en local, puis vérifie
-// appairage, mauvais code, ready, état d'allumage, envoi de touches, découpage
+// appairage, mauvais code, ready, état d'allumage, envoi de touches et de
+// texte, découpage
 // de messages groupés/fragmentés et arrêt propre sans reconnexion fantôme.
 //
 //   npm run test:protocol
@@ -38,6 +39,12 @@ let expectedCode = '';
 let remoteConnections = 0;
 let rejectRemote = false; // simule un Player qui a révoqué l'appairage
 const remoteSockets = new Set<net.Socket>(); // sockets TCP brutes, pour simuler une coupure (RST)
+// Champ de recherche de la « TV ». Comme la Freebox, le texte reçu est inséré
+// en fin de champ et la touche « effacer » supprime le dernier caractère.
+let tvField = '';
+const IME_COUNTER = 7;
+const FIELD_COUNTER = 3;
+const imeCounters: [number, number][] = [];
 
 function secretFor(socket: tls.TLSSocket, suffix: string) {
   const client = socket.getPeerCertificate();
@@ -103,15 +110,26 @@ const remoteServer = tls.createServer(
     setTimeout(() => socket.write(ping.subarray(1)), 100);
     // Comme un vrai Player : un ping toutes les 5 s maintient la connexion.
     const keepAlive = setInterval(() => socket.write(encodeRemote({ remotePingRequest: { val1: 42 } })), 5000);
+    // Compteurs de saisie, que certaines Android TV envoient (pas la Freebox).
+    socket.write(encodeRemote({ remoteImeBatchEdit: { imeCounter: IME_COUNTER, fieldCounter: FIELD_COUNTER } }));
     socket.on('close', () => clearInterval(keepAlive));
     socket.on('data', data => {
       for (const frame of frames.push(data)) {
         const message = Remote.decodeDelimited(frame) as any; // eslint-disable-line @typescript-eslint/no-explicit-any
-        if (message.remoteKeyInject) {
+        if (message.remoteKeyInject?.keyCode === KeyCode.DEL) {
+          tvField = [...tvField].slice(0, -1).join('');
+          if (SERVE) console.log('Champ', JSON.stringify(tvField));
+        } else if (message.remoteKeyInject) {
           received.push(message.remoteKeyInject);
           if (SERVE) console.log('Touche', message.remoteKeyInject.keyCode, 'direction', message.remoteKeyInject.direction);
         }
         if (message.remoteAppLinkLaunchRequest && SERVE) console.log('Lien', message.remoteAppLinkLaunchRequest.appLink);
+        if (message.remoteImeBatchEdit) {
+          const { imeCounter, fieldCounter, editInfo } = message.remoteImeBatchEdit;
+          imeCounters.push([imeCounter, fieldCounter]);
+          tvField += editInfo?.[0]?.textFieldStatus?.value ?? '';
+          if (SERVE) console.log('Champ', JSON.stringify(tvField));
+        }
         if (message.remotePingResponse) socket.emit('ping-ok', message.remotePingResponse.val1);
       }
     });
@@ -195,6 +213,17 @@ async function main() {
     ],
   );
   console.log('✓ touches reçues par le Player (appui simple et appui long)');
+
+  // 2b. Mode clavier : caractère par caractère, effacement, texte collé
+  for (const char of 'abc') remote.sendText(char);
+  remote.sendKey(KeyCode.DEL, RemoteDirection.SHORT);
+  remote.sendText('é');
+  remote.sendText(' Arte 😀\n');
+  await wait(300);
+  assert.equal(tvField, 'abé Arte 😀\n', 'champ de la TV');
+  assert.ok(imeCounters.length > 0, 'texte reçu');
+  assert.ok(imeCounters.every(([ime, field]) => ime === IME_COUNTER && field === FIELD_COUNTER), 'compteurs repris');
+  console.log('✓ mode clavier : caractères, accents, effacement et texte collé reçus');
 
   // 3. Reconnexion silencieuse avec le certificat conservé
   const cert = remote.getCertificate();

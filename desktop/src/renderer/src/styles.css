@@ -178,12 +178,57 @@ input:focus-visible {
   border-radius: 10px;
 }
 
-.icon-button:hover {
+.icon-button:not(:disabled):hover {
   background: var(--surface);
+}
+
+.icon-button:disabled {
+  opacity: 0.4;
 }
 
 .blink {
   animation: blink 900ms ease-in-out infinite;
+}
+
+/* Mode clavier */
+.keyboard-banner {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 32px;
+  overflow: hidden;
+}
+
+.keyboard-banner__hint {
+  color: var(--accent);
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.keyboard-banner__typed {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 22px;
+  font-weight: 600;
+  white-space: pre;
+  animation: typed-fade 900ms ease-out forwards;
+}
+
+@keyframes typed-fade {
+  0% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
+  25% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+  }
 }
 
 @keyframes blink {
