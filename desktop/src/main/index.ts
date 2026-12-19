@@ -1,4 +1,4 @@
-import { app, BrowserWindow, ipcMain, screen, shell } from 'electron';
+import { app, BrowserWindow, clipboard, ipcMain, screen, shell } from 'electron';
 import path from 'node:path';
 import { Connection } from './connection';
 import { discoverPlayers } from './discovery';
@@ -106,6 +106,12 @@ function registerIpc() {
   ipcMain.on('freebox:app-link', (_event, uri: unknown) => {
     if (typeof uri === 'string' && uri.startsWith('https://')) connection.appLink(uri);
   });
+
+  ipcMain.on('freebox:type', (_event, text: unknown) => {
+    if (typeof text === 'string') connection.type(text);
+  });
+  // Le presse-papiers est lu ici : l'interface (sandbox) n'y a pas accès.
+  ipcMain.on('freebox:paste', async () => connection.type(await clipboard.readText()));
 
   ipcMain.handle('freebox:discover', () => discoverPlayers());
   ipcMain.handle('freebox:save-player', (_event, name: unknown, host: unknown) => {

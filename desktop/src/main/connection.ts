@@ -155,4 +155,10 @@ export class Connection {
   appLink(uri: string) {
     this.safeSend(remote => remote.sendAppLink(uri));
   }
+
+  // Insère du texte dans le champ qui a le focus sur la TV (le Player
+  // l'ajoute au curseur).
+  type(text: string) {
+    if (text) this.safeSend(remote => remote.sendText(text));
+  }
 }

@@ -91,6 +91,12 @@ export class AndroidRemote extends EventEmitter {
     this.remoteManager.sendAppLink(appLink);
   }
 
+  // Insère du texte dans le champ qui a le focus sur la TV.
+  sendText(value: string) {
+    if (!this.remoteManager) throw new Error('Socket is closed');
+    this.remoteManager.sendText(value);
+  }
+
   getCertificate(): Certificate | undefined {
     return this.cert;
   }

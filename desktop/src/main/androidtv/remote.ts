@@ -23,6 +23,8 @@ export class RemoteManager extends EventEmitter {
   // pouvait relancer une connexion "zombie" si stop() tombait pendant le délai
   // de reconnexion.
   private disposed = false;
+  private imeCounter = 0;
+  private fieldCounter = 0;
 
   constructor(
     private readonly host: string,
@@ -108,6 +110,11 @@ export class RemoteManager extends EventEmitter {
       client.write(this.messages.createRemoteSetActive(622));
     } else if (message.remotePingRequest) {
       client.write(this.messages.createRemotePingResponse(message.remotePingRequest.val1));
+    } else if (message.remoteImeBatchEdit) {
+      // Compteurs de saisie à reprendre dans nos éditions. La Freebox n'en
+      // envoie jamais (elle accepte 0), d'autres Android TV si.
+      this.imeCounter = message.remoteImeBatchEdit.imeCounter ?? 0;
+      this.fieldCounter = message.remoteImeBatchEdit.fieldCounter ?? 0;
     } else if (message.remoteImeKeyInject) {
       this.emit('current_app', message.remoteImeKeyInject.appInfo?.appPackage);
     } else if (message.remoteStart) {
@@ -137,6 +144,10 @@ export class RemoteManager extends EventEmitter {
 
   sendAppLink(appLink: string) {
     this.write(this.messages.createRemoteAppLinkLaunchRequest(appLink));
+  }
+
+  sendText(value: string) {
+    this.write(this.messages.createRemoteImeBatchEdit(this.imeCounter, this.fieldCounter, value));
   }
 
   stop() {

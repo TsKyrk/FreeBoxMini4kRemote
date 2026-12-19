@@ -1,11 +1,16 @@
 import type { ConnectionState } from '../../../shared/types';
 import { actions, useSnapshot } from '../store';
 import { Icon } from './Icon';
+import { KeyboardBanner, type Typed } from './KeyboardBanner';
 import { RemoteButton } from './RemoteButton';
 
 type Props = {
   state: ConnectionState;
   disabled: boolean;
+  keyboardMode: boolean;
+  // Dernier caractère envoyé en mode clavier, affiché en fondu.
+  typed: Typed | null;
+  onToggleKeyboard: () => void;
   onPressSettings: () => void;
 };
 
@@ -17,7 +22,7 @@ export function connectionIcon(state: ConnectionState) {
   return { name: 'remote-tv-off', color: 'var(--offline)' } as const;
 }
 
-export function Header({ state, disabled, onPressSettings }: Props) {
+export function Header({ state, disabled, keyboardMode, typed, onToggleKeyboard, onPressSettings }: Props) {
   const { poweredOn, alwaysOnTop } = useSnapshot();
   const { name, color } = connectionIcon(state);
 
@@ -32,6 +37,7 @@ export function Header({ state, disabled, onPressSettings }: Props) {
         disabled={disabled}
         title={poweredOn ? 'Power — allumé (P)' : 'Power — éteint (P)'}
       />
+      {keyboardMode && <KeyboardBanner typed={typed} />}
       <div className="header__right">
         <span
           className={BLINKING_STATES.includes(state) ? 'blink' : undefined}
@@ -39,6 +45,19 @@ export function Header({ state, disabled, onPressSettings }: Props) {
         >
           <Icon name={name} size={22} color={color} />
         </span>
+        <button
+          type="button"
+          className="icon-button"
+          // Sans cela, le bouton garde le focus et Entrée / Espace le
+          // re-cliqueraient au lieu de partir vers la TV.
+          onMouseDown={event => event.preventDefault()}
+          onClick={onToggleKeyboard}
+          disabled={disabled}
+          title={keyboardMode ? 'Quitter le mode clavier (Échap)' : 'Mode clavier (K)'}
+          aria-pressed={keyboardMode}
+        >
+          <Icon name="keyboard-outline" size={22} color={keyboardMode ? 'var(--accent)' : 'var(--text-muted)'} />
+        </button>
         <button
           type="button"
           className="icon-button"

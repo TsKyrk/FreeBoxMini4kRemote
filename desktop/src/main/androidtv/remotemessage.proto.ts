@@ -60,14 +60,25 @@ message RemoteImeShowRequest {
   RemoteTextFieldStatus remote_text_field_status = 2;
 }
 
-message RemoteEditInfo {
-  int32 insert = 2;
+// Contenu d'un champ de texte : valeur complète et position du curseur
+// (start = end = index du dernier caractère inséré).
+message RemoteImeObject {
+  int32 start = 1;
+  int32 end = 2;
+  string value = 3;
 }
 
+message RemoteEditInfo {
+  int32 insert = 1;
+  RemoteImeObject text_field_status = 2;
+}
+
+// Saisie de texte : les compteurs doivent reprendre ceux envoyés par le
+// Player, sinon il ignore l'édition.
 message RemoteImeBatchEdit {
   int32 ime_counter = 1;
   int32 field_counter = 2;
-  RemoteEditInfo edit_info = 3;
+  repeated RemoteEditInfo edit_info = 3;
 }
 
 message RemoteAppInfo {

@@ -57,6 +57,19 @@ export class RemoteMessages {
     return this.create({ remoteAppLinkLaunchRequest: { appLink } });
   }
 
+  // Insère `value` à la position du curseur dans le champ de texte affiché
+  // sur la TV (le Player ajoute le texte, il ne remplace pas le champ).
+  createRemoteImeBatchEdit(imeCounter: number, fieldCounter: number, value: string): Uint8Array {
+    const cursor = value.length - 1;
+    return this.create({
+      remoteImeBatchEdit: {
+        imeCounter,
+        fieldCounter,
+        editInfo: [{ insert: 1, textFieldStatus: { start: cursor, end: cursor, value } }],
+      },
+    });
+  }
+
   parse(buffer: Buffer): Message {
     return this.RemoteMessage.decodeDelimited(buffer);
   }
