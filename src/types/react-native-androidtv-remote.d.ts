@@ -24,6 +24,8 @@ declare module 'react-native-androidtv-remote' {
     sendPower(): void;
     sendAppLink(appLink: string): void;
     sendKey(key: number, direction: number): void;
+    // Ajouté par le patch : insère du texte dans le champ ouvert sur la TV.
+    sendText(value: string): void;
     getCertificate(): { key?: string; cert?: string };
     on(event: 'secret', listener: () => void): this;
     on(event: 'ready', listener: () => void): this;

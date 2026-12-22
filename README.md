@@ -64,3 +64,11 @@ Freebox.
   code PIN peut être corrigé sans relancer l'appairage.
 - **Raccourcis d'applications** (YouTube, Prime Video) via lancement direct,
   sans passer par le Play Store.
+- **Mode clavier.** L'icône clavier de l'en-tête ouvre le clavier du
+  téléphone : chaque caractère tapé (accents compris) part dans le champ de
+  saisie ouvert sur la TV, l'effacement efface et *Envoyer* envoie un retour
+  à la ligne. Le dernier caractère s'affiche en fondu dans l'en-tête.
+  Prérequis sur le Player : *Paramètres › Préférences de l'appareil ›
+  Clavier*, choisir **WifiKeyboard** (avec Leanback, le Player ignore le
+  texte reçu). La TV affiche alors « utilisez le clavier sur votre appareil
+  mobile » à la place du clavier visuel.
