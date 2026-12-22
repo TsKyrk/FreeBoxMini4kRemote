@@ -49,6 +49,11 @@ pare-feu lors de la première recherche : acceptez pour les réseaux privés.
   ligne, Ctrl+V colle le presse-papiers, les flèches naviguent toujours.
   Le dernier caractère envoyé s'affiche en fondu dans l'en-tête. Échap
   pour quitter.
+  Prérequis sur le Player : *Paramètres › Préférences de l'appareil ›
+  Clavier*, choisir **WifiKeyboard**. Avec le clavier Leanback, le Player
+  ne signale pas les champs ouverts et ignore le texte reçu (seul
+  l'effacement fonctionne). La TV affiche alors « utilisez le clavier sur
+  votre appareil mobile » à la place du clavier visuel.
 - **Épingle « premier plan »** dans l'en-tête, pour garder la télécommande
   au-dessus des autres fenêtres.
 - **Réappairer** : si le Player a oublié l'appairage, les réglages s'ouvrent

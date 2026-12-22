@@ -110,13 +110,20 @@ export class RemoteManager extends EventEmitter {
       client.write(this.messages.createRemoteSetActive(622));
     } else if (message.remotePingRequest) {
       client.write(this.messages.createRemotePingResponse(message.remotePingRequest.val1));
-    } else if (message.remoteImeBatchEdit) {
-      // Compteurs de saisie à reprendre dans nos éditions. La Freebox n'en
-      // envoie jamais (elle accepte 0), d'autres Android TV si.
-      this.imeCounter = message.remoteImeBatchEdit.imeCounter ?? 0;
-      this.fieldCounter = message.remoteImeBatchEdit.fieldCounter ?? 0;
     } else if (message.remoteImeKeyInject) {
+      // Un champ de texte vient de s'ouvrir sur la TV. La Freebox ne l'annonce
+      // que si son clavier est WifiKeyboard (pas avec Leanback).
+      this.fieldCounter = message.remoteImeKeyInject.textFieldStatus?.counterField ?? 0;
       this.emit('current_app', message.remoteImeKeyInject.appInfo?.appPackage);
+    } else if (message.remoteImeBatchEdit) {
+      // Suit l'ouverture du champ : numéro de session de saisie. Son
+      // field_counter vaut 0 et n'est pas celui à reprendre.
+      this.imeCounter = message.remoteImeBatchEdit.imeCounter ?? 0;
+    } else if (message.remoteImeShowRequest) {
+      // Après chaque modification, le Player renvoie le contenu du champ avec
+      // un nouveau numéro : nos éditions doivent reprendre le dernier, sinon
+      // il finit par les ignorer.
+      this.fieldCounter = message.remoteImeShowRequest.remoteTextFieldStatus?.counterField ?? this.fieldCounter;
     } else if (message.remoteStart) {
       this.emit('powered', Boolean(message.remoteStart.started));
     } else if (message.remoteSetVolumeLevel) {
