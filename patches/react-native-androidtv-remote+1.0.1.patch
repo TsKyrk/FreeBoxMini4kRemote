@@ -576,10 +576,10 @@ index 69d3333060c5b9e4229218b10a2208a1b77e7eb6..67ade17f6d11211c9368b624ed49e0b9
 +
 +exports.PairingManager = PairingManager;
 diff --git a/node_modules/react-native-androidtv-remote/dist/remote/RemoteManager.js b/node_modules/react-native-androidtv-remote/dist/remote/RemoteManager.js
-index 113797813c9e5be9200cb28000a7df0452c4cc2d..7c58200b70a71f6ff6f5d7d8b667c18b22cdc577 100644
+index 113797813c9e5be9200cb28000a7df0452c4cc2d..61176073b0d8ffdf4c490f56fac50bb13245bfc7 100644
 --- a/node_modules/react-native-androidtv-remote/dist/remote/RemoteManager.js
 +++ b/node_modules/react-native-androidtv-remote/dist/remote/RemoteManager.js
-@@ -1,179 +1,221 @@
+@@ -1,179 +1,222 @@
  "use strict";
  
 -Object.defineProperty(exports, "__esModule", {
@@ -882,8 +882,9 @@ index 113797813c9e5be9200cb28000a7df0452c4cc2d..7c58200b70a71f6ff6f5d7d8b667c18b
 +    } else if (message.remotePingRequest) {
 +      client.write(this.remoteMessageManager.createRemotePingResponse(message.remotePingRequest.val1));
 +    } else if (message.remoteImeKeyInject) {
-+      // Un champ de texte vient de s'ouvrir sur la TV. La Freebox ne l'annonce
-+      // que si son clavier est WifiKeyboard (pas avec Leanback).
++      // Un champ de texte vient de s'ouvrir sur la TV. Il arrive que la
++      // Freebox cesse de l'annoncer (seul l'effacement passe alors) : changer
++      // de clavier dans ses paramètres puis revenir à Leanback la débloque.
 +      var status = message.remoteImeKeyInject.textFieldStatus;
 +      this.fieldCounter = status && status.counterField || 0;
 +      this.emit('current_app', message.remoteImeKeyInject.appInfo && message.remoteImeKeyInject.appInfo.appPackage);
