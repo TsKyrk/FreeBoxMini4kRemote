@@ -39,7 +39,7 @@ let expectedCode = '';
 let remoteConnections = 0;
 let rejectRemote = false; // simule un Player qui a révoqué l'appairage
 const remoteSockets = new Set<net.Socket>(); // sockets TCP brutes, pour simuler une coupure (RST)
-// Champ de recherche de la « TV ». Comme la Freebox (avec WifiKeyboard), le
+// Champ de recherche de la « TV ». Comme la Freebox, le
 // texte reçu est inséré en fin de champ, la touche « effacer » supprime le
 // dernier caractère, et chaque modification renvoie le contenu du champ avec
 // un nouveau numéro, que les éditions suivantes doivent reprendre.

@@ -111,8 +111,9 @@ export class RemoteManager extends EventEmitter {
     } else if (message.remotePingRequest) {
       client.write(this.messages.createRemotePingResponse(message.remotePingRequest.val1));
     } else if (message.remoteImeKeyInject) {
-      // Un champ de texte vient de s'ouvrir sur la TV. La Freebox ne l'annonce
-      // que si son clavier est WifiKeyboard (pas avec Leanback).
+      // Un champ de texte vient de s'ouvrir sur la TV. Il arrive que la
+      // Freebox cesse de l'annoncer (seul l'effacement passe alors) : changer
+      // de clavier dans ses paramètres puis revenir à Leanback la débloque.
       this.fieldCounter = message.remoteImeKeyInject.textFieldStatus?.counterField ?? 0;
       this.emit('current_app', message.remoteImeKeyInject.appInfo?.appPackage);
     } else if (message.remoteImeBatchEdit) {
