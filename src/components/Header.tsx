@@ -6,14 +6,19 @@ import { RemoteService } from '../services/RemoteService';
 import { usePoweredOn } from '../hooks/usePoweredOn';
 import { colors } from '../constants/theme';
 import { connectionIcon, BLINKING_STATES } from '../constants/connectionIcon';
+import { KeyboardBanner, Typed } from './KeyboardBanner';
 
 type Props = {
   state: ConnectionState;
   disabled: boolean;
+  keyboardMode: boolean;
+  // Dernier caractère envoyé en mode clavier, affiché en fondu.
+  typed: Typed | null;
+  onToggleKeyboard: () => void;
   onPressSettings: () => void;
 };
 
-export function Header({ state, disabled, onPressSettings }: Props) {
+export function Header({ state, disabled, keyboardMode, typed, onToggleKeyboard, onPressSettings }: Props) {
   const { name: connectionIconName, color: connectionColor } = connectionIcon(state);
   const poweredOn = usePoweredOn();
   const blink = useRef(new Animated.Value(1)).current;
@@ -43,10 +48,24 @@ export function Header({ state, disabled, onPressSettings }: Props) {
       >
         <MaterialDesignIcons name="power" size={24} color={poweredOn ? colors.online : colors.offline} />
       </TouchableOpacity>
+      {keyboardMode && <KeyboardBanner typed={typed} />}
       <View style={styles.rightGroup}>
         <Animated.View style={{ opacity: blink }}>
           <MaterialDesignIcons name={connectionIconName as never} size={22} color={connectionColor} />
         </Animated.View>
+        <TouchableOpacity
+          onPress={onToggleKeyboard}
+          disabled={disabled}
+          style={[styles.iconButton, disabled && styles.disabled]}
+          accessibilityLabel={keyboardMode ? 'Quitter le mode clavier' : 'Mode clavier'}
+          accessibilityState={{ selected: keyboardMode }}
+        >
+          <MaterialDesignIcons
+            name="keyboard-outline"
+            size={24}
+            color={keyboardMode ? colors.accent : colors.textMuted}
+          />
+        </TouchableOpacity>
         <TouchableOpacity onPress={onPressSettings} style={styles.iconButton} accessibilityLabel="Réglages">
           <MaterialDesignIcons name="cog" size={24} color={colors.textMuted} />
         </TouchableOpacity>

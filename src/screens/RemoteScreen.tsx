@@ -1,7 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { View, StyleSheet } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { Header } from '../components/Header';
+import { KeyboardCapture } from '../components/KeyboardCapture';
+import type { Typed } from '../components/KeyboardBanner';
 import { ControlRow } from '../components/ControlRow';
 import { DPad } from '../components/DPad';
 import { MediaControls } from '../components/MediaControls';
@@ -42,6 +44,21 @@ export function RemoteScreen() {
     }
   }, [state]);
 
+  // Mode clavier : le Player ne signale pas l'ouverture de son clavier à
+  // l'écran, c'est à l'utilisateur de l'activer.
+  const [keyboardMode, setKeyboardMode] = useState(false);
+  const [typed, setTyped] = useState<Typed | null>(null);
+  const closeKeyboard = useCallback(() => setKeyboardMode(false), []);
+  const handleTyped = useCallback(
+    (label: string) => setTyped(previous => ({ label, id: (previous?.id ?? 0) + 1 })),
+    [],
+  );
+
+  // Hors connexion, le mode clavier n'a plus de sens.
+  useEffect(() => {
+    if (!connected) setKeyboardMode(false);
+  }, [connected]);
+
   const handleCloseSettings = () => {
     setSettingsVisible(false);
     setHost(AuthService.getHost());
@@ -50,7 +67,18 @@ export function RemoteScreen() {
   return (
     <SafeAreaView style={styles.safeArea}>
       <View style={styles.content}>
-        <Header state={state} disabled={!connected} onPressSettings={() => setSettingsVisible(true)} />
+        <Header
+          state={state}
+          disabled={!connected}
+          keyboardMode={keyboardMode}
+          typed={typed}
+          onToggleKeyboard={() => {
+            setKeyboardMode(active => !active);
+            setTyped(null);
+          }}
+          onPressSettings={() => setSettingsVisible(true)}
+        />
+        <KeyboardCapture active={keyboardMode} onTyped={handleTyped} onClose={closeKeyboard} />
         <NumericPad disabled={!connected} />
         <ControlRow disabled={!connected} />
         <DPad disabled={!connected} />

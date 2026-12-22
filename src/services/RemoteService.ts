@@ -85,4 +85,10 @@ export const RemoteService = {
   fastForwardUp: () => sendKeyUp(RemoteKeyCode.KEYCODE_MEDIA_FAST_FORWARD),
   number: (n: number) => sendNumber(n),
   appLink: (uri: string) => safeSend(() => AuthService.getRemote()?.sendAppLink(uri)),
+  // Mode clavier : texte tapé dans le champ ouvert sur la TV, et effacement
+  // du caractère avant le curseur.
+  text: (value: string) => {
+    if (value) safeSend(() => AuthService.getRemote()?.sendText(value));
+  },
+  erase: () => sendKey(RemoteKeyCode.KEYCODE_DEL),
 };
