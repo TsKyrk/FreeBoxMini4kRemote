@@ -71,7 +71,7 @@ Elle a la même interface, avec en plus des raccourcis clavier.
   téléphone : chaque caractère tapé (accents compris) part dans le champ de
   saisie ouvert sur la TV, l'effacement efface et *Envoyer* envoie un retour
   à la ligne. Le dernier caractère s'affiche en fondu dans l'en-tête.
-  Prérequis sur le Player : *Paramètres › Préférences de l'appareil ›
-  Clavier*, choisir **WifiKeyboard** (avec Leanback, le Player ignore le
-  texte reçu). La TV affiche alors « utilisez le clavier sur votre appareil
-  mobile » à la place du clavier visuel.
+  Si rien ne s'écrit (seul l'effacement passe), le Player ne signale plus
+  les champs ouverts à la télécommande : changer de clavier dans
+  *Paramètres › Préférences de l'appareil › Clavier*, puis revenir au
+  clavier habituel (Leanback), a suffi à le débloquer.
